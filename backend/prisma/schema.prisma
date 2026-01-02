@@ -1,0 +1,70 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id            Int      @id @default(autoincrement())
+  email         String   @unique
+  password      String
+  name          String?
+  age           Int?
+  weight        Float?
+  height        Float?
+  gender        String?  // MALE, FEMALE, OTHER
+  activityLevel String?  // SEDENTARY, LIGHT, MODERATE, ACTIVE, VERY_ACTIVE
+  goal          String?  // LOSE_WEIGHT, MAINTAIN, GAIN_WEIGHT
+  calorieTarget Int?     @default(2000)
+  proteinTarget Int?     @default(150)
+  carbsTarget   Int?     @default(250)
+  fatTarget     Int?     @default(70)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  refreshToken  String?
+  meals         Meal[]
+  tracking      DailyTracking[]
+}
+
+model Food {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  calories  Float
+  protein   Float
+  carbs     Float
+  fat       Float
+  imageUrl  String?
+  mealItems MealItem[]
+}
+
+model Meal {
+  id        Int      @id @default(autoincrement())
+  type      String   // BREAKFAST, LUNCH, DINNER, SNACK
+  date      DateTime
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  items     MealItem[]
+  createdAt DateTime @default(now())
+}
+
+model MealItem {
+  id        Int      @id @default(autoincrement())
+  mealId    Int
+  meal      Meal     @relation(fields: [mealId], references: [id])
+  foodId    Int
+  food      Food     @relation(fields: [foodId], references: [id])
+  quantity  Float    // in grams or serving units
+}
+
+model DailyTracking {
+  id        Int      @id @default(autoincrement())
+  date      DateTime
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  waterMl   Int      @default(0)
+  
+  @@unique([userId, date])
+}

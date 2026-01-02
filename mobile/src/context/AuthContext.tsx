@@ -1,0 +1,98 @@
+import React, { createContext, useState, useContext, useEffect } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { setAuthToken, logout as logoutService } from '../services/auth';
+
+interface AuthContextData {
+    user: any | null;
+    token: string | null;
+    refreshToken: string | null;
+    isLoading: boolean;
+    signIn: (userData: any, token: string, refreshToken: string) => Promise<void>;
+    signOut: () => Promise<void>;
+}
+
+const AuthContext = createContext<AuthContextData>({} as AuthContextData);
+
+export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+    const [user, setUser] = useState<any | null>(null);
+    const [token, setToken] = useState<string | null>(null);
+    const [refreshToken, setRefreshToken] = useState<string | null>(null);
+    const [isLoading, setIsLoading] = useState(true);
+
+    useEffect(() => {
+        loadStorageData();
+    }, []);
+
+    const loadStorageData = async () => {
+        try {
+            const [storedUser, storedToken, storedRefresh] = await Promise.all([
+                AsyncStorage.getItem('@FoodTracker:user'),
+                AsyncStorage.getItem('@FoodTracker:accessToken'),
+                AsyncStorage.getItem('@FoodTracker:refreshToken'),
+            ]);
+
+            if (storedUser && storedToken) {
+                const parsedUser = JSON.parse(storedUser);
+                setUser(parsedUser);
+                setToken(storedToken);
+                setRefreshToken(storedRefresh);
+                setAuthToken(storedToken);
+            }
+        } catch (error) {
+            console.error('Failed to load auth data', error);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const signIn = async (userData: any, userToken: string, userRefreshToken: string) => {
+        setIsLoading(true);
+        try {
+            setUser(userData);
+            setToken(userToken);
+            setRefreshToken(userRefreshToken);
+            setAuthToken(userToken);
+
+            await Promise.all([
+                AsyncStorage.setItem('@FoodTracker:user', JSON.stringify(userData)),
+                AsyncStorage.setItem('@FoodTracker:accessToken', userToken),
+                AsyncStorage.setItem('@FoodTracker:refreshToken', userRefreshToken),
+            ]);
+        } catch (error) {
+            console.error('Failed to sign in', error);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const signOut = async () => {
+        setIsLoading(true);
+        try {
+            if (user?.id) {
+                await logoutService(user.id);
+            }
+            setUser(null);
+            setToken(null);
+            setRefreshToken(null);
+            setAuthToken(null);
+
+            await AsyncStorage.multiRemove([
+                '@FoodTracker:user',
+                '@FoodTracker:accessToken',
+                '@FoodTracker:refreshToken',
+            ]);
+        } catch (error) {
+            console.error('Failed to sign out', error);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    return (
+        <AuthContext.Provider value={{ user, token, refreshToken, isLoading, signIn, signOut }}>
+            {children}
+        </AuthContext.Provider>
+    );
+};
+
+export const useAuth = () => useContext(AuthContext);
