@@ -9,6 +9,7 @@ interface AuthContextData {
     isLoading: boolean;
     signIn: (userData: any, token: string, refreshToken: string) => Promise<void>;
     signOut: () => Promise<void>;
+    updateUser: (userData: any) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextData>({} as AuthContextData);
@@ -88,8 +89,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
     };
 
+    const updateUser = async (userData: any) => {
+        try {
+            setUser(userData);
+            await AsyncStorage.setItem('@FoodTracker:user', JSON.stringify(userData));
+        } catch (error) {
+            console.error('Failed to update user', error);
+            throw error;
+        }
+    };
+
     return (
-        <AuthContext.Provider value={{ user, token, refreshToken, isLoading, signIn, signOut }}>
+        <AuthContext.Provider value={{ user, token, refreshToken, isLoading, signIn, signOut, updateUser }}>
             {children}
         </AuthContext.Provider>
     );

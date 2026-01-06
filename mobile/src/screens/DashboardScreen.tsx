@@ -2,6 +2,7 @@ import React, { useCallback, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, RefreshControl, TouchableOpacity, Dimensions, Animated, Easing } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { useFocusEffect } from '@react-navigation/native';
+import { Ionicons } from '@expo/vector-icons';
 import { getDailyTracking, logWater } from '../services/api';
 import { useAppTheme } from '../context/ThemeContext';
 import { MacroRing } from '../components/MacroRing';
@@ -128,17 +129,20 @@ export default function DashboardScreen({ navigation }: any) {
         >
             <View style={s.header}>
                 <View>
-                    <Text style={s.greeting}>Bonjour {user?.name || 'User'} 👋</Text>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                        <Text style={s.greeting}>Bonjour {user?.name || 'User'}</Text>
+                        <Ionicons name="hand-right" size={24} color={theme.colors.primary} />
+                    </View>
                     <Text style={s.date}>
                         {new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}
                     </Text>
                 </View>
                 <View style={s.headerActions}>
                     <TouchableOpacity style={s.themeBtn} onPress={toggleTheme}>
-                        <Text style={{ fontSize: 18 }}>{isDark ? '☀️' : '🌙'}</Text>
+                        <Ionicons name={isDark ? 'sunny' : 'moon'} size={20} color={theme.colors.text} />
                     </TouchableOpacity>
                     <TouchableOpacity style={s.logoutBtn} onPress={signOut}>
-                        <Text style={{ fontSize: 18 }}>🚪</Text>
+                        <Ionicons name="log-out-outline" size={20} color={isDark ? '#fca5a5' : '#dc2626'} />
                     </TouchableOpacity>
                     <TouchableOpacity style={s.profileBtn} onPress={() => navigation.navigate('Onboarding')}>
                         <View style={s.profilePlaceholder} />
@@ -193,14 +197,14 @@ export default function DashboardScreen({ navigation }: any) {
             <View style={s.actionRow}>
                 <TouchableOpacity style={s.actionCard} onPress={() => navigation.navigate('Search')}>
                     <View style={[s.actionIcon, { backgroundColor: theme.colors.primary + '20' }]}>
-                        <Text style={{ fontSize: 24 }}>🍎</Text>
+                        <Ionicons name="restaurant" size={28} color={theme.colors.primary} />
                     </View>
                     <Text style={s.actionLabel}>Log Food</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity style={s.actionCard} onPress={handleAddWater}>
                     <View style={[s.actionIcon, { backgroundColor: theme.colors.water + '20' }]}>
-                        <Text style={{ fontSize: 24 }}>💧</Text>
+                        <Ionicons name="water" size={28} color={theme.colors.water} />
                     </View>
                     <Text style={s.actionLabel}>Add Water</Text>
                 </TouchableOpacity>

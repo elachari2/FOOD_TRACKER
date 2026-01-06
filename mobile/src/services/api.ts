@@ -4,12 +4,13 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 // API URL Configuration:
 // - Android Emulator: use 'http://10.0.2.2:3000/api'
 // - iOS Simulator: use 'http://localhost:3000/api'
-// - Physical Device: use your machine's IP (must be on same network)
-// Current machine IP: 20.30.1.40
-const API_URL = 'http://20.30.1.40:3000/api';
+// - Physical Device (Expo Go): use your Wi-Fi IP (must be on same network)
+// Current Wi-Fi IP: 172.20.10.2
+const API_URL = 'http://172.20.10.2:3000/api';
 
 const api = axios.create({
     baseURL: API_URL,
+    timeout: 10000, // 10 seconds timeout
 });
 
 // Response Interceptor for 401 Handling

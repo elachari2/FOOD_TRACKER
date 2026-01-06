@@ -4,6 +4,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { StatusBar } from 'expo-status-bar';
 import { Text, View, ActivityIndicator } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { ThemeProvider, useAppTheme } from './src/context/ThemeContext';
@@ -37,17 +38,17 @@ function MainTabs() {
             <Tab.Screen
                 name="Dashboard"
                 component={DashboardScreen}
-                options={{ tabBarIcon: ({ color }) => <Text style={{ color }}>🏠</Text> }}
+                options={{ tabBarIcon: ({ color, size }) => <Ionicons name="home" size={size} color={color} /> }}
             />
             <Tab.Screen
                 name="History"
                 component={HistoryScreen}
-                options={{ tabBarIcon: ({ color }) => <Text style={{ color }}>📅</Text>, title: 'Journal' }}
+                options={{ tabBarIcon: ({ color, size }) => <Ionicons name="calendar" size={size} color={color} />, title: 'Journal' }}
             />
             <Tab.Screen
                 name="Progress"
                 component={ProgressScreen}
-                options={{ tabBarIcon: ({ color }) => <Text style={{ color }}>📈</Text> }}
+                options={{ tabBarIcon: ({ color, size }) => <Ionicons name="trending-up" size={size} color={color} /> }}
             />
         </Tab.Navigator>
     );
