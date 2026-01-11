@@ -27,7 +27,6 @@ export const searchInstant = async (query: string) => {
 
         const data = await response.json();
 
-        // Normalize for the foodController expectations
         return {
             branded: (data.products || []).map((p: any) => ({
                 nix_item_id: p.code,
@@ -36,7 +35,7 @@ export const searchInstant = async (query: string) => {
                 nf_calories: p.nutriments?.['energy-kcal_100g'] || 0,
                 photo: { thumb: p.image_thumb_url }
             })),
-            common: [] // OFF is mostly branded/packaged goods
+            common: [] 
         };
     } catch (error) {
         console.error('Error fetching from Open Food Facts:', error);

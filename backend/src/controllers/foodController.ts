@@ -24,8 +24,6 @@ export const searchFoods = async (req: Request, res: Response) => {
         // 2. Search Nutritionix External API
         const externalResults = await nutritionService.searchInstant(q);
 
-        // 3. Merge and Normalize
-        // Map local products to a consistent format
         const formattedLocal = localFoods.map(f => ({
             id: f.id,
             name: f.name,
@@ -37,7 +35,6 @@ export const searchFoods = async (req: Request, res: Response) => {
             isLocal: true
         }));
 
-        // Map Nutritionix "common" results
         const formattedCommon = (externalResults.common || []).slice(0, 5).map((f: any) => ({
             id: null,
             name: f.food_name,
@@ -47,7 +44,6 @@ export const searchFoods = async (req: Request, res: Response) => {
             isCommon: true
         }));
 
-        // Map Nutritionix "branded" results
         const formattedBranded = (externalResults.branded || []).slice(0, 10).map((f: any) => ({
             id: null,
             externalId: f.nix_item_id,
@@ -74,13 +70,10 @@ export const getFoodDetails = async (req: Request, res: Response) => {
         const { id } = req.params;
         const { name, isExternal } = req.query;
 
-        // If it's an external food, fetch detailed nutrients using the code (nix_item_id)
         if (isExternal === 'true') {
             const foodName = name as string;
-            // For OFF, the 'id' passed from SearchScreen is actually the barcode (nix_item_id)
             const code = id;
 
-            // 1. Check if we already have it cached in local DB
             let food = await prisma.food.findFirst({
                 where: { name: foodName }
             });
@@ -89,13 +82,11 @@ export const getFoodDetails = async (req: Request, res: Response) => {
                 return res.json(food);
             }
 
-            // 2. Not cached: Fetch from Open Food Facts
             const details = await nutritionService.getNutrientsByCode(code);
             if (!details) {
                 return res.status(404).json({ error: 'Food details not found' });
             }
 
-            // 3. Cache it in our DB for future use
             food = await prisma.food.create({
                 data: {
                     name: details.food_name,
@@ -110,7 +101,6 @@ export const getFoodDetails = async (req: Request, res: Response) => {
             return res.json(food);
         }
 
-        // Standard local fetch
         const food = await prisma.food.findUnique({
             where: { id: Number(id) }
         });

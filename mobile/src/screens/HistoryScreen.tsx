@@ -73,7 +73,6 @@ const HistoryScreen = () => {
         );
     };
 
-    // Group meals by type
     const groupedMeals = useMemo(() => {
         return MEAL_TYPES.reduce((acc: any, type) => {
             acc[type] = meals.filter(m => m.type.toUpperCase() === type);
@@ -81,7 +80,6 @@ const HistoryScreen = () => {
         }, {});
     }, [meals]);
 
-    // Generate date strip (last 14 days)
     const dateStrip = useMemo(() => {
         const dates = [];
         for (let i = 0; i < 14; i++) {

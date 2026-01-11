@@ -4,7 +4,7 @@ import Svg, { Circle } from 'react-native-svg';
 import { useAppTheme } from '../context/ThemeContext';
 
 interface MacroRingProps {
-    progress: number; // 0 to 1
+    progress: number;
     size?: number;
     strokeWidth?: number;
     color: string;

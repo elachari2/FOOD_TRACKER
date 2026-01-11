@@ -55,7 +55,6 @@ export default function AddMealScreen({ route, navigation }: any) {
                 ]
             });
 
-            // Haptic Success Feedback
             Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
 
             navigation.popToTop();

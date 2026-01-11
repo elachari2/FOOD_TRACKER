@@ -15,7 +15,6 @@ export const getDailyTracking = async (req: Request, res: Response) => {
         const startOfDay = new Date(targetDate.setHours(0, 0, 0, 0));
         const endOfDay = new Date(targetDate.setHours(23, 59, 59, 999));
 
-        // 1. Get DailyTracking Record (Water)
         const tracking = await prisma.dailyTracking.findUnique({
             where: {
                 userId_date: {
@@ -25,7 +24,6 @@ export const getDailyTracking = async (req: Request, res: Response) => {
             },
         });
 
-        // 2. Get Meals for the day to aggregate macros
         const meals = await prisma.meal.findMany({
             where: {
                 userId: Number(userId),
@@ -43,7 +41,6 @@ export const getDailyTracking = async (req: Request, res: Response) => {
             },
         });
 
-        // 3. Aggregate Macros
         let totalCalories = 0;
         let totalProtein = 0;
         let totalCarbs = 0;
@@ -51,10 +48,7 @@ export const getDailyTracking = async (req: Request, res: Response) => {
 
         meals.forEach((meal: any) => {
             meal.items.forEach((item: any) => {
-                // Quantity is usually in grams, nutrition is per 100g (assumed standard schema)
-                // Or if simple serving: just multiply. 
-                // Let's assume nutrition in DB is "per 100g" and quantity is "grams".
-                // factor = quantity / 100
+                
                 const factor = item.quantity / 100;
 
                 totalCalories += item.food.calories * factor;
@@ -110,9 +104,7 @@ export const logWater = async (req: Request, res: Response) => {
                 },
             },
             update: {
-                waterMl: amount, // Set absolute amount, or could increment
-                // If increment is desired: waterMl: { increment: amount }
-                // For now, strict set from UI state is usually safer for sync
+                waterMl: amount, 
             },
             create: {
                 userId: Number(userId),

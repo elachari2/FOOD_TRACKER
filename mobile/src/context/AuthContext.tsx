@@ -72,19 +72,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             if (user?.id) {
                 await logoutService(user.id);
             }
+        } catch (error) {
+            console.error('Failed to sign out from server', error);
+        } finally {
+            // Always clear local session
             setUser(null);
             setToken(null);
             setRefreshToken(null);
             setAuthToken(null);
 
-            await AsyncStorage.multiRemove([
-                '@FoodTracker:user',
-                '@FoodTracker:accessToken',
-                '@FoodTracker:refreshToken',
-            ]);
-        } catch (error) {
-            console.error('Failed to sign out', error);
-        } finally {
+            try {
+                await AsyncStorage.multiRemove([
+                    '@FoodTracker:user',
+                    '@FoodTracker:accessToken',
+                    '@FoodTracker:refreshToken',
+                ]);
+            } catch (e) {
+                console.error('Failed to clear storage', e);
+            }
+
             setIsLoading(false);
         }
     };

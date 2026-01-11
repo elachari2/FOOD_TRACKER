@@ -1,14 +1,16 @@
+version: '3.8'
+
 services:
   postgres:
     image: postgres:10
     container_name: food_tracker_db
     restart: always
     environment:
-      POSTGRES_USER: user
+      POSTGRES_USER: postgres 
       POSTGRES_PASSWORD: password
-      POSTGRES_DB: FoodTrackerDb
+      POSTGRES_DB: foodtracker 
     ports:
-      - "5433:5432"
+      - "5433:5432" 
     volumes:
       - postgres_data:/var/lib/postgresql/data
 

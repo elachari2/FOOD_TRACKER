@@ -1,12 +1,15 @@
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-// API URL Configuration:
-// - Android Emulator: use 'http://10.0.2.2:3000/api'
-// - iOS Simulator: use 'http://localhost:3000/api'
-// - Physical Device (Expo Go): use your Wi-Fi IP (must be on same network)
-// Current Wi-Fi IP: 172.20.10.2
-const API_URL = 'http://172.20.10.2:3000/api';
+import Constants from 'expo-constants';
+
+// Dynamic API URL Configuration
+// Automatically detects the Metro bundler IP (your computer)
+// Falls back to Android Emulator localhost if undefined
+const debuggerHost = Constants.expoConfig?.hostUri;
+const localhost = '10.0.2.2';
+const envIp = debuggerHost?.split(':')[0] || localhost;
+const API_URL = `http://${envIp}:3000/api`;
 
 const api = axios.create({
     baseURL: API_URL,
